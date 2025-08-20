@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TECH IN MY STYLE - AI Chatbot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #f5576c, #4facfe, #00f2fe, #43e97b, #38f9d7);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.3) 0%, transparent 50%);
+            animation: floatingOrbs 20s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes floatingOrbs {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(120deg); }
+            66% { transform: translate(-20px, 20px) rotate(240deg); }
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            25% { background-position: 100% 50%; }
+            50% { background-position: 100% 100%; }
+            75% { background-position: 0% 100%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            animation: fadeInScale 1s ease-out;
+        }
+
+        @keyframes fadeInScale {
+            0% {
+                opacity: 0;
+                transform: scale(0.9) translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 800px;
+            height: 90vh;
+            max-height: 700px;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(25px) saturate(180%);
+            border-radius: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15), 
+                        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .chat-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+            border-radius: 2rem;
+            pointer-events: none;
+        }
+
+        .header {
+            padding: 2rem;
+            text-align: center;
+            background: linear-gradient(135deg, #6A11CB 0%, #2575FC 100%);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shine 3s infinite;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+        }
+
+        @keyframes shine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .header h1 {
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 0%, #f0f8ff 50%, #e6f3ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.3));
+            position: relative;
+            z-index: 1;
+            letter-spacing: -0.02em;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #6A11CB, #2575FC);
+            border-radius: 10px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 1rem 1.5rem;
+            border-radius: 1.5rem;
+            font-size: 1rem;
+            line-height: 1.5;
+            animation: messageSlideIn 0.5s ease-out;
+        }
+
+        @keyframes messageSlideIn {
+            0% {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #3b82f6 0%, #6366f1 50%, #8b5cf6 100%);
+            color: white;
+            border-bottom-right-radius: 0.5rem;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4), 
+                        0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .bot-message {
+            align-self: flex-start;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.95) 100%);
+            color: #2d3748;
+            border-bottom-left-radius: 0.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1), 
+                        0 1px 3px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .typing-indicator {
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.95);
+            color: #2d3748;
+            border-bottom-left-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #6366f1;
+            border-radius: 50%;
+            animation: typingPulse 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typingPulse {
+            0%, 60%, 100% {
+                opacity: 0.3;
+                transform: scale(1);
+            }
+            30% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+        }
+
+        .input-container {
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(15px);
+            border-top: 1px solid rgba(255, 255, 255, 0.25);
+            position: relative;
+            z-index: 1;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-end;
+        }
+
+        .input-field {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            border-radius: 1.5rem;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px);
+            color: #2d3748;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            resize: none;
+            min-height: 3rem;
+            max-height: 8rem;
+            font-family: inherit;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-field::placeholder {
+            color: rgba(45, 55, 72, 0.7);
+        }
+
+        .input-field:focus {
+            border-color: rgba(99, 102, 241, 0.8);
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2), 
+                        inset 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .send-button {
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #6A11CB 0%, #2575FC 50%, #00f2fe 100%);
+            color: white;
+            border: none;
+            border-radius: 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(106, 17, 203, 0.4), 
+                        0 1px 3px rgba(0, 0, 0, 0.1);
+            min-width: 80px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .send-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(106, 17, 203, 0.5), 
+                        0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .send-button:active {
+            transform: translateY(0);
+        }
+
+        .send-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 2rem;
+            color: rgba(45, 55, 72, 0.8);
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .welcome-message h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #6A11CB 0%, #2575FC 50%, #00f2fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0.5rem;
+            }
+            
+            .chat-container {
+                height: 95vh;
+                border-radius: 1.5rem;
+            }
+            
+            .header {
+                padding: 1.5rem;
+            }
+            
+            .chat-messages {
+                padding: 1rem;
+            }
+            
+            .message {
+                max-width: 90%;
+                padding: 0.8rem 1.2rem;
+                font-size: 0.95rem;
+            }
+            
+            .input-container {
+                padding: 1rem;
+            }
+            
+            .input-row {
+                gap: 0.75rem;
+            }
+            
+            .send-button {
+                padding: 1rem 1.5rem;
+                min-width: 70px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="chat-container">
+            <div class="header">
+                <h1>TECH IN MY STYLE</h1>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <div class="welcome-message">
+                    <h2>👋 Welcome!</h2>
+                    <p>I'm your TECH IN MY STYLE AI assistant! I can help you learn about:</p>
+                    <p>🐍 Programming Languages (Python, Java, JavaScript, C++, etc.)</p>
+                    <p>🤖 AI, Machine Learning & Deep Learning</p>
+                    <p>🌍 Real-world applications and why technologies are used</p>
+                    <p>Ask me anything about programming or AI!</p>
+                </div>
+            </div>
+            
+            <div class="input-container">
+                <div class="input-row">
+                    <textarea 
+                        class="input-field" 
+                        id="messageInput" 
+                        placeholder="Type your message here..."
+                        rows="1"></textarea>
+                    <button class="send-button" id="sendButton">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Predefined Q&A Database
+        const qaDatabase = [
+            // Greetings
+            {
+                question_patterns: ["hello", "hi", "hey", "hi there", "good morning", "good afternoon", "good evening"],
+                answer: "Hello! 👋 I'm your TECH IN MY STYLE AI assistant. I can help you with programming languages, AI/ML concepts, and their real-world applications. What would you like to learn about?",
+                category: "general"
+            },
+            {
+                question_patterns: ["how are you", "how's it going", "how are things", "what's up"],
+                answer: "I'm doing fantastic, thanks for asking! 😊 I'm here to help you explore the exciting world of programming and AI. What technology interests you today?",
+                category: "general"
+            },
+
+            // Capabilities
+            {
+                question_patterns: ["what can you do", "what are your capabilities", "help", "what do you know", "what can you help with"],
+                answer: "I can help you with: 💻 Programming languages (Python, Java, JavaScript, C++, etc.), 🤖 AI/ML/Deep Learning concepts, 🌍 Real-world applications, 🔧 Why technologies are used, and much more! Ask me about any programming language or tech concept!",
+                category: "general"
+            },
+
+            // Fun
+            {
+                question_patterns: ["tell me a joke", "joke", "make me laugh", "something funny"],
+                answer: "Why don't scientists trust atoms? Because they make up everything! 😄 Here's another: Why do programmers prefer dark mode? Because light attracts bugs! 🐛 And one more: Why did the programmer quit his job? He didn't get arrays! 📊",
+                category: "general"
+            },
+
+            // AI, ML, DL - Comprehensive Coverage
+            {
+                question_patterns: ["what is ai", "artificial intelligence", "explain ai", "define artificial intelligence"],
+                answer: "🤖 Artificial Intelligence (AI) is the simulation of human intelligence in machines programmed to think and learn like humans. It includes reasoning, learning, perception, and language understanding.\n\n🎯 Why it's used: To automate complex tasks, make predictions, and solve problems that traditionally required human intelligence.\n\n🌍 Real-world applications: Virtual assistants (Siri, Alexa), recommendation systems (Netflix, Amazon), autonomous vehicles, medical diagnosis, fraud detection, and smart home devices!",
+                category: "tech_trends"
+            },
+             {
+                question_patterns: ["Explain the AI Applications?","AI Applications", "Applications of AI"],
+                answer: ["🤖 🌍 Real-world applications:\n  1.Virtual assistants (Siri, Alexa)\n, 2.  recommendation systems (Netflix, Amazon), 3.  vehicles, 4. medical diagnosis, 5. fraud detection, and 6. smart home devices!"],
+                category: "tech_trends"
+            },
+            {
+                question_patterns: ["machine learning", "what is machine learning", "ml", "explain machine learning"],
+                answer: "📊 Machine Learning (ML) is a subset of AI that enables computers to learn and improve from experience without being explicitly programmed. It uses algorithms to find patterns in data and make predictions.\n\n🎯 Why it's used: To make accurate predictions, automate decision-making, and discover insights from large datasets.\n\n🌍 Real-world applications: Email spam filtering, image recognition, stock market analysis, personalized recommendations, predictive maintenance in manufacturing, and medical diagnosis from X-rays and MRIs!",
+                category: "tech_trends"
+            },
+            {
+                question_patterns: ["deep learning", "what is deep learning", "dl", "explain deep learning", "neural networks"],
+                answer: "🧠 Deep Learning (DL) is a subset of machine learning that uses artificial neural networks with multiple layers (hence 'deep') to model and understand complex patterns in data, similar to how the human brain works.\n\n🎯 Why it's used: To solve complex problems like image recognition, natural language processing, and pattern recognition that traditional programming can't handle effectively.\n\n🌍 Real-world applications: Face recognition in photos, language translation (Google Translate), voice assistants, autonomous driving, medical imaging analysis, drug discovery, and creating realistic AI-generated art and videos!",
+                category: "tech_trends"
+            },
+
+            // Programming Languages - Comprehensive Coverage
+            {
+                question_patterns: ["what is python", "python programming", "tell me about python", "python language", "why use python", "python applications"],
+                answer: "🐍 Python is a high-level, interpreted programming language known for its simple, readable syntax that resembles natural English. Created by Guido van Rossum in 1991.\n\n🎯 Why it's used: Easy to learn, versatile, has extensive libraries, great for rapid development, and excellent community support.\n\n🌍 Real-world applications: Web development (Django, Flask), Data Science (Pandas, NumPy), AI/ML (TensorFlow, PyTorch), Automation scripts, Scientific computing, Game development, Desktop applications, and powering platforms like Instagram, Spotify, and Netflix!",
+                category: "programming"
+            },
+            {
+                question_patterns: ["what is java", "java programming", "tell me about java", "java language", "why use java", "java applications", "java"],
+                answer: "☕ Java is a high-level, object-oriented programming language developed by Sun Microsystems (now Oracle) in 1995. Known for its 'write once, run anywhere' philosophy.\n\n🎯 Why it's used: Platform independence, strong memory management, robust security features, excellent performance, and massive enterprise support.\n\n🌍 Real-world applications: Enterprise software, Android app development, web backends, banking systems, e-commerce platforms, scientific applications, and powering systems at companies like LinkedIn, eBay, and Uber!",
+                category: "programming"
+            },
+            {
+                question_patterns: ["what is javascript", "javascript", "js", "explain javascript", "tell me about js", "why use javascript", "javascript applications"],
+                answer: "⚡ JavaScript is a versatile, interpreted programming language that brings websites to life with interactive and dynamic content. Originally created for web browsers, now runs everywhere!\n\n🎯 Why it's used: Essential for web interactivity, single language for full-stack development, huge ecosystem, and runs on virtually any platform.\n\n🌍 Real-world applications: Interactive websites, web applications (React, Vue), server-side development (Node.js), mobile apps (React Native), desktop apps (Electron), game development, and powering platforms like Facebook, WhatsApp, and Discord!",
+                category: "programming"
+            },
+            {
+                question_patterns: ["what is c++", "c plus plus", "cpp", "tell me about c++", "why use c++", "c++ applications"],
+                answer: "⚡ C++ is a powerful, compiled programming language developed by Bjarne Stroustrup as an extension of C. It combines low-level control with high-level features like object-oriented programming.\n\n🎯 Why it's used: High performance, memory control, system-level programming capabilities, and efficiency for resource-intensive applications.\n\n🌍 Real-world applications: Operating systems (Windows, macOS), game engines (Unreal Engine), web browsers (Chrome, Firefox), database systems, embedded systems, high-frequency trading, and powering performance-critical software at Google, Microsoft, and Adobe!",
+                category: "programming"
+            },
+            {
+                question_patterns: ["what is c#", "c sharp", "csharp", "tell me about c#", "why use c#", "c# applications"],
+                answer: "🔷 C# (C-Sharp) is a modern, object-oriented programming language developed by Microsoft as part of the .NET framework. It combines the power of C++ with the simplicity of Visual Basic.\n\n🎯 Why it's used: Strong typing, automatic memory management, excellent tooling, seamless Windows integration, and robust enterprise features.\n\n🌍 Real-world applications: Windows desktop applications, web applications (ASP.NET), game development (Unity), mobile apps (Xamarin), cloud services, enterprise software, and powering systems at Microsoft, Stack Overflow, and many Fortune 500 companies!",
+                category: "programming"
+            },
+            {
+                question_patterns: ["what is php", "php programming", "tell me about php", "why use php", "php applications"],
+                answer: "🌐 PHP (PHP: Hypertext Preprocessor) is a server-side scripting language designed specifically for web development. Created by Rasmus Lerdorf in 1995.\n\n🎯 Why it's used: Easy to learn, excellent for web development, huge community, extensive frameworks (Laravel, Symfony), and cost-effective hosting.\n\n🌍 Real-world applications: Dynamic websites, content management systems (WordPress, Drupal), e-commerce platforms (Magento, WooCommerce), web APIs, server-side scripting, and powering 79% of websites including Facebook, Wikipedia, and WordPress.com!",
+                category: "programming"
+            },
+            {
+                question_patterns: ["what is swift", "swift programming", "tell me about swift", "why use swift", "swift applications"],
+                answer: "🍎 Swift is a powerful, modern programming language developed by Apple in 2014 for iOS, macOS, watchOS, and tvOS development. It's designed to be fast, safe, and expressive.\n\n🎯 Why it's used: Memory safety, high performance, modern syntax, seamless Objective-C interoperability, and official Apple support.\n\n🌍 Real-world applications: iOS apps, macOS applications, Apple Watch apps, Apple TV apps, server-side development, and powering apps like Airbnb, LinkedIn, and thousands of apps on the App Store!",
+                category: "programming"
+            },
+            {
+                question_patterns: ["what is kotlin", "kotlin programming", "tell me about kotlin", "why use kotlin", "kotlin applications"],
+                answer: "🤖 Kotlin is a modern, statically typed programming language developed by JetBrains that runs on the Java Virtual Machine (JVM). Google made it the preferred language for Android development in 2019.\n\n🎯 Why it's used: 100% Java interoperability, concise syntax, null safety, coroutines for async programming, and official Android support.\n\n🌍 Real-world applications: Android app development, server-side development, web development, desktop applications, and used by companies like Google, Netflix, Pinterest, and Trello for their Android apps!",
+                category: "programming"
+            },
+            {
+                question_patterns: ["what is go", "golang", "go programming", "tell me about go", "why use go", "go applications"],
+                answer: "🚀 Go (Golang) is a statically typed, compiled programming language developed by Google in 2009. It's designed for simplicity, efficiency, and excellent concurrency support.\n\n🎯 Why it's used: Fast compilation, built-in concurrency, simple syntax, excellent performance, and great for distributed systems.\n\n🌍 Real-world applications: Cloud services, microservices, web servers, DevOps tools, blockchain applications, and powering infrastructure at Google, Uber, Dropbox, and Docker!",
+                category: "programming"
+            },
+            {
+                question_patterns: ["what is rust", "rust programming", "tell me about rust", "why use rust", "rust applications"],
+                answer: "🦀 Rust is a systems programming language developed by Mozilla that focuses on safety, speed, and concurrency. It prevents common programming errors like null pointer dereferences and buffer overflows.\n\n🎯 Why it's used: Memory safety without garbage collection, zero-cost abstractions, excellent performance, and prevents crashes and security vulnerabilities.\n\n🌍 Real-world applications: Operating systems, web browsers (Firefox), game engines, blockchain, cryptocurrency, system tools, and used by companies like Microsoft, Facebook, and Dropbox for performance-critical systems!",
+                category: "programming"
+            },
+            {
+                question_patterns: ["what is ruby", "ruby programming", "tell me about ruby", "why use ruby", "ruby applications"],
+                answer: "💎 Ruby is a dynamic, object-oriented programming language created by Yukihiro Matsumoto in 1995. It emphasizes simplicity, productivity, and developer happiness with its elegant syntax.\n\n🎯 Why it's used: Developer-friendly syntax, rapid development, strong community, excellent frameworks (Ruby on Rails), and great for startups.\n\n🌍 Real-world applications: Web development (Ruby on Rails), automation scripts, data processing, prototyping, and powering platforms like GitHub, Shopify, Basecamp, and Airbnb!",
+                category: "programming"
+            },
+            {
+                question_patterns: ["what is r", "r programming", "tell me about r", "why use r", "r applications"],
+                answer: "📊 R is a programming language and environment specifically designed for statistical computing and graphics. Created by Ross Ihaka and Robert Gentleman in 1993.\n\n🎯 Why it's used: Excellent for statistical analysis, data visualization, extensive statistical packages, and strong academic/research community.\n\n🌍 Real-world applications: Data analysis, statistical modeling, bioinformatics, financial analysis, academic research, data visualization, and used by statisticians, data scientists, and researchers worldwide!",
+                category: "programming"
+            },
+            {
+                question_patterns: ["what is matlab", "matlab programming", "tell me about matlab", "why use matlab", "matlab applications"],
+                answer: "🔬 MATLAB is a high-level programming language and interactive environment developed by MathWorks for numerical computing, visualization, and programming.\n\n🎯 Why it's used: Excellent for mathematical computations, built-in visualization tools, extensive toolboxes, and industry-standard for engineering and scientific applications.\n\n🌍 Real-world applications: Engineering simulations, signal processing, image processing, control systems, financial modeling, scientific research, and used in aerospace, automotive, and telecommunications industries!",
+                category: "programming"
+            },
+
+            // Programming Concepts
+            {
+                question_patterns: ["what is a variable", "variable", "define variable", "programming variable"],
+                answer: "📦 In programming, a variable is a named storage location that holds a value. This value can be changed throughout the program's execution. Think of it as a labeled container for data - you can store numbers, text, or any other type of information! Variables are fundamental building blocks of all programming languages.",
+                category: "programming"
+            },
+            {
+                question_patterns: ["what is an api", "api", "explain api", "application programming interface"],
+                answer: "🔗 API stands for Application Programming Interface. It's a set of rules and protocols that allows different software applications to communicate and exchange data with each other. Think of it as a waiter in a restaurant - it takes your order (request) and brings back your food (response)! APIs power everything from social media integrations to payment processing.",
+                category: "programming"
+            },
+            {
+                question_patterns: ["what is a loop", "loop", "how do loops work", "programming loop"],
+                answer: "🔄 A loop in programming is a control flow statement that allows code to be executed repeatedly based on a given boolean condition. It helps automate repetitive tasks efficiently. Common types include for loops (known iterations), while loops (condition-based), and do-while loops (execute at least once)!",
+                category: "programming"
+            },
+            {
+                question_patterns: ["what is an algorithm", "algorithm", "define algorithm", "programming algorithm"],
+                answer: "📋 An algorithm is a step-by-step procedure or formula for solving a problem or completing a task. It's like a recipe for a computer to follow to achieve a specific outcome. Good algorithms are efficient, clear, and solve problems correctly! Examples include sorting algorithms, search algorithms, and pathfinding algorithms.",
+                category: "programming"
+            },
+            {
+                question_patterns: ["what is a function", "function", "programming function", "define function"],
+                answer: "🎯 A function is a reusable block of code that performs a specific task. You can think of it as a mini-program within your program. Functions take inputs (parameters), process them, and often return a result. They make code more organized, efficient, and easier to maintain!",
+                category: "programming"
+            },
+            {
+                question_patterns: ["what is html", "html", "hypertext markup language"],
+                answer: "🌐 HTML (HyperText Markup Language) is the standard markup language for creating web pages. It uses tags to structure content like headings, paragraphs, links, and images. HTML is the skeleton of every website you visit! It defines the structure and content of web pages.",
+                category: "programming"
+            },
+            {
+                question_patterns: ["what is css", "css", "cascading style sheets", "styling"],
+                answer: "🎨 CSS (Cascading Style Sheets) is used to style and layout web pages. While HTML provides the structure, CSS makes it beautiful by controlling colors, fonts, spacing, animations, and responsive design. It's what makes websites visually appealing and user-friendly!",
+                category: "programming"
+            },
+
+            // Database
+            {
+                question_patterns: ["what is a database", "database", "sql", "what is sql"],
+                answer: "🗄️ A database is an organized collection of data that can be easily accessed, managed, and updated. SQL (Structured Query Language) is used to communicate with databases. Think of it as a digital filing system that can store and retrieve information super fast! Databases power everything from social media to banking systems.",
+                category: "programming"
+            },
+
+            // Web Development
+            {
+                question_patterns: ["web development", "frontend", "backend", "full stack"],
+                answer: "🌐 Web development involves building websites and web applications! Frontend handles what users see (HTML, CSS, JavaScript), backend manages server-side logic and databases, and full-stack developers work on both. It's an exciting field with endless possibilities and high demand!",
+                category: "programming"
+            },
+
+            // Tech Trends
+            {
+                question_patterns: ["cloud computing", "what is cloud", "aws", "azure", "cloud services"],
+                answer: "☁️ Cloud computing delivers computing services over the internet, including storage, processing power, and applications. Instead of owning physical servers, you rent cloud services from providers like AWS, Google Cloud, or Microsoft Azure. It's scalable, cost-effective, and powers most modern applications including Netflix, Spotify, and Instagram!",
+                category: "tech_trends"
+            },
+            {
+                question_patterns: ["blockchain", "cryptocurrency", "bitcoin", "what is blockchain"],
+                answer: "🔐 Blockchain is a distributed ledger technology that maintains a continuously growing list of records, called blocks, linked and secured using cryptography. It's the technology behind cryptocurrencies like Bitcoin and has applications in supply chain, healthcare, voting systems, and digital identity verification!",
+                category: "tech_trends"
+            },
+            {
+                question_patterns: ["what is react", "reactjs", "react.js", "tell me about react", "react framework", "why use react", "react applications"],
+                answer: "⚛️ React is a popular JavaScript library for building user interfaces, particularly single-page applications. Created by Facebook, it's known for its component-based architecture and efficient rendering using a virtual DOM.\n\n🎯 Why it's used: Reusable components, virtual DOM for performance, large ecosystem, strong community support, and backed by Meta.\n\n🌍 Real-world applications: Web applications, single-page applications, mobile apps (React Native), and powering platforms like Facebook, Instagram, Netflix, Airbnb, and WhatsApp Web!",
+                category: "programming"
+            },
+            {
+                question_patterns: ["what is node", "nodejs", "node.js", "tell me about node", "why use nodejs", "node applications"],
+                answer: "🚀 Node.js is a JavaScript runtime built on Chrome's V8 JavaScript engine that allows you to run JavaScript on the server side. It enables full-stack JavaScript development.\n\n🎯 Why it's used: Single language for full-stack development, excellent performance for I/O operations, huge package ecosystem (npm), and great for real-time applications.\n\n🌍 Real-world applications: Web servers, APIs, real-time chat applications, microservices, IoT applications, and powering backends for Netflix, LinkedIn, Uber, and PayPal!",
+                category: "tech_trends"
+            }
+        ];
+
+        // Fallback responses
+        const fallbackResponses = [
+            "I'm sorry, I can only answer questions from my predefined knowledge base about technology and programming at the moment. 🤔 Try asking me about programming languages like Python, Java, JavaScript, or concepts like AI, ML, and their applications!",
+            "That's an interesting question! Currently, I'm specialized in programming languages, AI/ML concepts, and their real-world applications. 💡 Please try asking about any programming language, AI, machine learning, or how these technologies are used in the real world!",
+            "I don't have information about that specific topic in my current knowledge base. 😅 Try asking me about programming languages (Python, Java, C++, etc.), AI/ML/Deep Learning, or their practical applications in industry!"
+        ];
+
+        // DOM Elements
+        const chatMessages = document.getElementById('chatMessages');
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');
+
+        // Auto-resize textarea
+        messageInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 200) + 'px';
+        });
+
+        // Send message on Enter (but allow Shift+Enter for new lines)
+        messageInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        sendButton.addEventListener('click', sendMessage);
+
+        function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            // Add user message
+            addMessage(message, 'user');
+            
+            // Clear input
+            messageInput.value = '';
+            messageInput.style.height = 'auto';
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            // Process response with delay for realism
+            setTimeout(() => {
+                hideTypingIndicator();
+                const response = getResponse(message);
+                addMessage(response, 'bot');
+            }, 1000 + Math.random() * 1000); // 1-2 second delay
+        }
+
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            messageDiv.textContent = text;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message typing-indicator';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <span>Thinking</span>
+                <div class="typing-dots">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            `;
+            
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        function getResponse(userMessage) {
+            const lowerMessage = userMessage.toLowerCase();
+            
+            // Find the best matching response
+            let bestMatch = null;
+            let bestScore = 0;
+            
+            for (const qa of qaDatabase) {
+                for (const pattern of qa.question_patterns) {
+                    if (lowerMessage.includes(pattern.toLowerCase())) {
+                        // Simple scoring based on pattern length (longer patterns are more specific)
+                        const score = pattern.length;
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestMatch = qa;
+                        }
+                    }
+                }
+            }
+            
+            if (bestMatch) {
+                return bestMatch.answer;
+            }
+            
+            // Return random fallback response
+            return fallbackResponses[Math.floor(Math.random() * fallbackResponses.length)];
+        }
+
+        // Initial focus on input
+        setTimeout(() => {
+            messageInput.focus();
+        }, 1000);
+    </script>
+</body>
+</html>
